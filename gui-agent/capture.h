@@ -59,6 +59,8 @@ typedef struct _CAPTURE_CONTEXT
 	void* framebuffer;
 	ULONG* grant_refs; // xen grant refs for shared framebuffer pages
 	BOOL filled; // framebuffer holds a whole desktop image
+	DXGI_OUTDUPL_MOVE_RECT* move_rects;
+	UINT rects_size; // bytes allocated for move_rects and frame.changed_rects, kept across frames
 	HANDLE frame_event; // capture thread -> main loop: new frame
 	HANDLE ready_event; // main loop -> capture thread: frame processed
 	HANDLE error_event; // capture thread -> main loop: capture error

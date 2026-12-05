@@ -291,6 +291,8 @@ void CaptureTeardown(IN OUT CAPTURE_CONTEXT* ctx)
         VirtualFree(ctx->framebuffer, 0, MEM_RELEASE);
 
     ReleaseFrame(ctx);
+    free(ctx->move_rects);
+    free(ctx->frame.changed_rects);
 
     DeleteCriticalSection(&ctx->frame.lock);
 
@@ -436,25 +438,29 @@ static HRESULT GetFrame(IN OUT CAPTURE_CONTEXT* ctx, IN UINT timeout)
     UINT size = ctx->frame.info.TotalMetadataBufferSize;
     UINT move_count = 0;
     UINT dirty_size = 0;
-    ctx->frame.changed_rects = NULL;
-    if (size > 0)
+    if (size > ctx->rects_size)
     {
-        // a move rect is bigger than a RECT, so the move destinations and the dirty rects fit in size bytes
-        DXGI_OUTDUPL_MOVE_RECT* moves = (DXGI_OUTDUPL_MOVE_RECT*)malloc(size);
-        ctx->frame.changed_rects = (RECT*)malloc(size);
-        if (!moves || !ctx->frame.changed_rects)
+        DXGI_OUTDUPL_MOVE_RECT* moves = (DXGI_OUTDUPL_MOVE_RECT*)realloc(ctx->move_rects, size);
+        if (moves)
+            ctx->move_rects = moves;
+        RECT* rects = (RECT*)realloc(ctx->frame.changed_rects, size);
+        if (rects)
+            ctx->frame.changed_rects = rects;
+        if (!moves || !rects)
         {
-            free(moves);
             status = E_OUTOFMEMORY;
-            win_perror2(status, "allocating rects buffer");
+            win_perror2(status, "allocating rects buffers");
             goto fail3;
         }
+        ctx->rects_size = size;
+    }
 
+    if (size > 0)
+    {
         UINT move_size = 0;
-        status = IDXGIOutputDuplication_GetFrameMoveRects(ctx->duplication, size, moves, &move_size);
+        status = IDXGIOutputDuplication_GetFrameMoveRects(ctx->duplication, size, ctx->move_rects, &move_size);
         if (FAILED(status))
         {
-            free(moves);
             win_perror2(status, "GetFrameMoveRects");
             goto fail3;
         }
@@ -462,9 +468,9 @@ static HRESULT GetFrame(IN OUT CAPTURE_CONTEXT* ctx, IN UINT timeout)
         // the mapped image already has the moved pixels, so a destination is just another changed area
         move_count = move_size / (UINT)sizeof(DXGI_OUTDUPL_MOVE_RECT);
         for (UINT i = 0; i < move_count; i++)
-            ctx->frame.changed_rects[i] = moves[i].DestinationRect;
-        free(moves);
+            ctx->frame.changed_rects[i] = ctx->move_rects[i].DestinationRect;
 
+        // a move rect is bigger than a RECT, so the move destinations and the dirty rects fit in size bytes
         status = IDXGIOutputDuplication_GetFrameDirtyRects(ctx->duplication,
             size - move_count * (UINT)sizeof(RECT), ctx->frame.changed_rects + move_count, &dirty_size);
         if (FAILED(status))
@@ -502,8 +508,6 @@ end:
     return 0;
 
 fail3:
-    free(ctx->frame.changed_rects);
-    ctx->frame.changed_rects = NULL;
     ctx->frame.changed_rects_count = 0;
     IDXGIOutputDuplication_UnMapDesktopSurface(ctx->duplication);
     ctx->frame.mapped = FALSE;
@@ -526,8 +530,6 @@ static HRESULT ReleaseFrame(IN OUT CAPTURE_CONTEXT* ctx)
     if (!ctx->frame.texture)
         goto end;
 
-    free(ctx->frame.changed_rects);
-    ctx->frame.changed_rects = NULL;
     ctx->frame.changed_rects_count = 0;
 
     if (ctx->frame.mapped)
