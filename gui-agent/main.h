@@ -24,6 +24,8 @@
 
 #include <list.h>
 
+#define QUBES_GUI_PROTOCOL_VERSION_WINDOWS (1 << 16 | 6)
+
 extern BOOL g_UseDirtyBits;
 extern BOOL g_SeamlessMode;
 extern DWORD g_ScreenHeight;

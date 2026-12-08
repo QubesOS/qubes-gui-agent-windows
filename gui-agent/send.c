@@ -450,7 +450,7 @@ ULONG SendWindowName(IN HWND window, IN const WCHAR *caption OPTIONAL)
 
 ULONG SendProtocolVersion(void)
 {
-    uint32_t version = QUBES_GUID_PROTOCOL_VERSION;
+    uint32_t version = QUBES_GUI_PROTOCOL_VERSION_WINDOWS;
 
     EnterCriticalSection(&g_VchanCriticalSection);
     BOOL status = VCHAN_SEND(version, L"version");
