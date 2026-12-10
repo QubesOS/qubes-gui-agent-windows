@@ -207,6 +207,12 @@ static DWORD HandleKeypress(IN HWND window)
         return ERROR_UNIDENTIFIED_ERROR;
     }
 
+    if (keyMsg.keycode >= ARRAYSIZE(g_KeycodeToScancode))
+    {
+        LogWarning("ignoring invalid keycode 0x%x", keyMsg.keycode);
+        return ERROR_SUCCESS;
+    }
+
     /* ignore x, y */
     /* TODO: send to correct window */
 
