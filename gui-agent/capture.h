@@ -28,9 +28,6 @@
 
 #include <xencontrol.h>
 
-#define ALIGN(x, a)	(((x) + (a) - 1) & ~((a) - 1))
-#define	FRAMEBUFFER_PAGE_COUNT(width, height)	(ALIGN(((width)*(height)*4), PAGE_SIZE) / PAGE_SIZE)
-
 
 // TODO: these structs should be opaque with functions to access public parts
 // or rewrite everything in C++ ;)

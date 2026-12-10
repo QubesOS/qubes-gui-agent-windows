@@ -48,7 +48,7 @@
 #define MessageHint      128  // (this bit is obsolete)
 #define UrgencyHint      256  // urgency
 
-ULONG SendScreenGrants(IN size_t numGrants, IN const ULONG* refs);
+ULONG SendScreenGrants(IN UINT width, IN UINT height, IN size_t numGrants, IN const ULONG* refs);
 ULONG SendWindowCreate(IN const WINDOW_DATA *windowData);
 ULONG SendWindowDestroy(IN HWND window);
 ULONG SendWindowFlags(IN HWND window, IN uint32_t flagsToSet, IN uint32_t flagsToUnset);

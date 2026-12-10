@@ -37,7 +37,7 @@
 
 static_assert(sizeof(ULONG) == sizeof(uint32_t), "ULONG has a different size than uint32_t");
 
-ULONG SendScreenGrants(IN size_t numGrants, IN const ULONG* refs)
+ULONG SendScreenGrants(IN UINT width, IN UINT height, IN size_t numGrants, IN const ULONG* refs)
 {
     ULONG status = ERROR_INVALID_PARAMETER;
     struct msg_hdr header;
@@ -73,8 +73,8 @@ ULONG SendScreenGrants(IN size_t numGrants, IN const ULONG* refs)
 
     dumpHdr.type = WINDOW_DUMP_TYPE_GRANT_REFS;
     dumpHdr.bpp = 32;
-    dumpHdr.width = g_ScreenWidth;
-    dumpHdr.height = g_ScreenHeight;
+    dumpHdr.width = width;
+    dumpHdr.height = height;
 
     if (!VCHAN_SEND(dumpHdr, L"dumpHdr"))
     {
@@ -115,8 +115,8 @@ ULONG SendWindowCreate(IN const WINDOW_DATA *windowData)
         wi.rcWindow.left = 0;
         wi.rcWindow.top = 0;
 
-        wi.rcWindow.right = GetSystemMetrics(SM_CXSCREEN);
-        wi.rcWindow.bottom = GetSystemMetrics(SM_CYSCREEN);
+        wi.rcWindow.right = (LONG)g_ScreenWidth;
+        wi.rcWindow.bottom = (LONG)g_ScreenHeight;
 
         header.window = 0;
     }
