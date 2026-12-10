@@ -25,6 +25,11 @@
 
 #include <log.h>
 
+#pragma warning(push)
+#pragma warning(disable:4200) // nonstandard extension used: zero-sized array in struct/union
+#include <qubes-gui-protocol.h>
+#pragma warning(pop)
+
 #include <assert.h>
 #include <cfgmgr32.h>
 #include <setupapi.h>
@@ -351,7 +356,7 @@ void CaptureStop(IN OUT CAPTURE_CONTEXT* ctx)
 
 static DWORD ShareFramebuffer(IN OUT CAPTURE_CONTEXT* ctx)
 {
-    size_t page_count = FRAMEBUFFER_PAGE_COUNT(ctx->width, ctx->height);
+    size_t page_count = NUM_PAGES((size_t)ctx->width * ctx->height * 4);
     assert(page_count < ULONG_MAX);
 
     ctx->framebuffer = VirtualAlloc(NULL, page_count * PAGE_SIZE, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);

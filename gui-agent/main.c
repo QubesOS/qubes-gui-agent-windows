@@ -1141,6 +1141,11 @@ ULONG StartFrameProcessing(IN HANDLE newFrameEvent, IN HANDLE captureErrorEvent,
     if (!(*capture))
         return win_perror("CaptureInitialize");
 
+    UINT width = (*capture)->width;
+    UINT height = (*capture)->height;
+    g_ScreenWidth = width;
+    g_ScreenHeight = height;
+
     ULONG status;
     // send whole screen window, needed even in seamless mode
     status = SendWindowCreate(NULL);
@@ -1150,7 +1155,7 @@ ULONG StartFrameProcessing(IN HANDLE newFrameEvent, IN HANDLE captureErrorEvent,
     g_LocalScreenDestroyed = FALSE;
 
     // send the whole screen framebuffer map
-    status = SendScreenGrants(FRAMEBUFFER_PAGE_COUNT(g_ScreenWidth, g_ScreenHeight), (*capture)->grant_refs);
+    status = SendScreenGrants(width, height, NUM_PAGES((size_t)width * height * 4), (*capture)->grant_refs);
     if (ERROR_SUCCESS != status)
         return win_perror2(status, "SendScreenGrants");
 

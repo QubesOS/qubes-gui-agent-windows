@@ -177,11 +177,9 @@ ULONG SetVideoMode(IN ULONG width, IN ULONG height)
     }
     else
     {
-        g_ScreenWidth = width;
-        g_ScreenHeight = height;
         // save last-set resolution to use on next startup
-        CfgWriteDword(NULL, REG_CONFIG_FULLSCREEN_WIDTH_VALUE, g_ScreenWidth, NULL);
-        CfgWriteDword(NULL, REG_CONFIG_FULLSCREEN_HEIGHT_VALUE, g_ScreenHeight, NULL);
+        CfgWriteDword(NULL, REG_CONFIG_FULLSCREEN_WIDTH_VALUE, width, NULL);
+        CfgWriteDword(NULL, REG_CONFIG_FULLSCREEN_HEIGHT_VALUE, height, NULL);
     }
 
     return status;
